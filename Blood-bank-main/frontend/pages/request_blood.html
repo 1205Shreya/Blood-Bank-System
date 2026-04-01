@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Request Blood – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body class="bg-light">
+<nav class="navbar-lifeflow mb-4">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="index.html" class="brand-logo">Life<span>Flow</span></a>
+    <a href="index.html" class="btn-login-nav">Back to Home</a>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm p-4">
+        <div class="text-center mb-4">
+          <i class="fas fa-hospital fa-3x text-danger mb-2"></i>
+          <h3>Hospital Blood Request</h3>
+          <p class="text-muted">Submit an official request for blood units.</p>
+        </div>
+        <form id="requestForm">
+          <div class="mb-3">
+            <label class="form-label fw-600">Patient Name</label>
+            <input type="text" id="patientName" class="form-control" placeholder="Full name of the patient" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-600">Hospital Name</label>
+            <input type="text" id="hospitalName" class="form-control" placeholder="Name of hospital/clinic" required/>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-600">Blood Group Required</label>
+              <select id="bloodGroup" class="form-select" required>
+                <option value="">Select Group</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-600">Units Required</label>
+              <input type="number" id="unitsRequired" class="form-control" min="1" value="1" required/>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-600">Urgency Level</label>
+              <select id="urgencyLevel" class="form-select" required>
+                <option value="Normal">Normal</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Critical">Critical (Immediate)</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-600">Contact Phone</label>
+              <input type="tel" id="contactPhone" class="form-control" placeholder="Phone number" required/>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-600">Additional Notes</label>
+            <textarea id="notes" class="form-control" rows="3" placeholder="Any special instructions..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary-red w-100 py-3 rounded-pill fw-bold">
+            <i class="fas fa-paper-plane me-2"></i>Submit Blood Request
+          </button>
+        </form>
+      </div>
+      <div id="successMsg" class="alert alert-success mt-4 d-none">
+        <i class="fas fa-check-circle me-2"></i>Request submitted successfully! We will contact you shortly.
+        <a href="index.html" class="d-block mt-2">Return to homepage</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/api.js"></script>
+<script>
+  document.getElementById('requestForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('button');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Submitting...';
+
+    const data = {
+      patientName: document.getElementById('patientName').value,
+      hospitalName: document.getElementById('hospitalName').value,
+      bloodGroup: document.getElementById('bloodGroup').value,
+      unitsRequired: parseInt(document.getElementById('unitsRequired').value),
+      urgencyLevel: document.getElementById('urgencyLevel').value,
+      contactPhone: document.getElementById('contactPhone').value,
+      notes: document.getElementById('notes').value
+    };
+
+    try {
+      const res = await API.submitRequest(data);
+      if (res.success) {
+        this.classList.add('d-none');
+        document.getElementById('successMsg').classList.remove('d-none');
+      } else {
+        throw new Error(res.message);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Blood Request';
+    }
+  });
+</script>
+</body>
+</html>

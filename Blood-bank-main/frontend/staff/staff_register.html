@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Registration – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body class="bg-light">
+<div class="auth-wrapper py-5">
+  <div class="auth-card" style="max-width: 450px;">
+    <div class="auth-logo">LifeFlow <span class="badge bg-danger ms-2" style="font-size: .4em; vertical-align: middle;">STAFF REGISTRATION</span></div>
+    <p class="auth-subtitle">Create your official staff account</p>
+
+    <div id="alertBox" class="d-none alert alert-danger py-2" style="font-size:.875rem"></div>
+    <div id="successBox" class="d-none alert alert-success py-2" style="font-size:.875rem"></div>
+
+    <form id="staffRegisterForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+          <input id="name" type="text" class="form-control border-start-0"
+            placeholder="Dr. John Doe" required/>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Staff Email / ID</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+          <input id="email" type="email" class="form-control border-start-0"
+            placeholder="staff@lifeflow.com" required/>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Password</label>
+          <input id="password" type="password" class="form-control" placeholder="••••••••" required/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Confirm Password</label>
+          <input id="confirmPassword" type="password" class="form-control" placeholder="••••••••" required/>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="bg-light p-2 rounded-2 small text-muted">
+          <i class="fas fa-info-circle me-1"></i> Password must be at least 6 characters.
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary-red w-100 justify-content-center py-2" id="submitBtn">
+        <i class="fas fa-user-plus me-1"></i> Register Account
+      </button>
+    </form>
+
+    <p class="text-center mt-4">
+      <span class="text-muted small">Already registered?</span>
+      <a href="staff_login.html" class="text-danger fw-600 small ms-1">Login here</a>
+    </p>
+
+    <p class="text-center mt-2">
+      <a href="../pages/index.html" class="text-muted" style="font-size:.8rem">
+        <i class="fas fa-arrow-left me-1"></i>Back to Website
+      </a>
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  const registerForm = document.getElementById('staffRegisterForm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  registerForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const alertBox = document.getElementById('alertBox');
+    const successBox = document.getElementById('successBox');
+    
+    alertBox.classList.add('d-none');
+    successBox.classList.add('d-none');
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    // Basic Validation
+    if (!name || !email || !password || !confirmPassword) {
+      alertBox.textContent = 'All fields are required.';
+      alertBox.classList.remove('d-none');
+      return;
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      alertBox.textContent = 'Please enter a valid email address.';
+      alertBox.classList.remove('d-none');
+      return;
+    }
+
+    if (password.length < 6) {
+      alertBox.textContent = 'Password must be at least 6 characters long.';
+      alertBox.classList.remove('d-none');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      alertBox.textContent = 'Passwords do not match.';
+      alertBox.classList.remove('d-none');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Registering…';
+
+    try {
+      const res = await fetch(`${API_BASE}/staff/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const result = await res.json();
+
+      if (!res.ok) throw new Error(result.message || 'Registration failed');
+
+      successBox.textContent = 'Registration successful! Redirecting to dashboard...';
+      successBox.classList.remove('d-none');
+      
+      Auth.setSession(result.token, result.user);
+      
+      setTimeout(() => {
+        window.location.href = 'staff_dashboard.html';
+      }, 1500);
+
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.remove('d-none');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fas fa-user-plus me-1"></i> Register Account';
+    }
+  });
+</script>
+</body>
+</html>

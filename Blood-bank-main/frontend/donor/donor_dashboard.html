@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donor Dashboard – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <style>
+    .donor-sidebar { width:240px; min-height:100vh; background:#1e1e2e; position:fixed; left:0; top:0; z-index:100; display:flex; flex-direction:column; }
+    .donor-main { margin-left:240px; min-height:100vh; background:#f9fafb; }
+    .eligibility-card { border-radius:16px; padding:24px; text-align:center; }
+    .elig-yes { background:linear-gradient(135deg,#10b981,#059669); color:#fff; }
+    .elig-no  { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; }
+    .stat-pill { background:#fff; border-radius:12px; padding:20px; border:1px solid #e5e7eb; text-align:center; }
+    @media(max-width:768px){ .donor-sidebar{display:none} .donor-main{margin-left:0} }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="donor-sidebar">
+    <div class="sidebar-brand"><div class="logo-text">LifeFlow</div><div class="logo-sub">Donor Portal</div></div>
+    <nav class="sidebar-nav">
+      <a href="donor_dashboard.html"  class="sidebar-link active"><i class="fas fa-gauge"></i> My Dashboard</a>
+      <a href="donation_history.html" class="sidebar-link"><i class="fas fa-history"></i> Donation History</a>
+      <a href="update_profile.html"   class="sidebar-link"><i class="fas fa-user-pen"></i> Update Profile</a>
+      <div class="nav-section-label" style="margin-top:auto"></div>
+      <a href="../pages/find_blood.html" class="sidebar-link"><i class="fas fa-tint"></i> Find Blood</a>
+      <a href="#" id="logoutLink" class="sidebar-link text-danger"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user-name" id="sidebarName">—</div><div class="sidebar-user-role">Donor</div></div>
+  </aside>
+
+  <div class="donor-main">
+    <div class="topbar">
+      <div class="topbar-title">My Dashboard</div>
+      <a href="update_profile.html" class="btn-outline-red"><i class="fas fa-user-pen me-1"></i> Edit Profile</a>
+    </div>
+
+    <div class="page-content">
+      <!-- Welcome banner -->
+      <div class="mb-4 p-4 bg-white rounded-3 border d-flex align-items-center gap-4 flex-wrap">
+        <div class="d-flex align-items-center justify-content-center rounded-circle" style="width:72px;height:72px;background:rgba(239,68,68,.1);font-size:2rem;color:#ef4444;flex-shrink:0">
+          <i class="fas fa-user"></i>
+        </div>
+        <div>
+          <h4 class="mb-0 fw-bold" id="donorName">—</h4>
+          <div id="donorBloodGroup" class="mt-1"></div>
+          <div class="text-muted" style="font-size:.875rem" id="donorContact">—</div>
+        </div>
+      </div>
+
+      <!-- Eligibility + Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="eligibility-card" id="eligCard">
+            <div style="font-size:2.5rem;margin-bottom:8px" id="eligIcon"></div>
+            <h5 id="eligTitle">Checking…</h5>
+            <p id="eligMsg" class="mb-0 small"></p>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="row g-3">
+            <div class="col-4">
+              <div class="stat-pill">
+                <div class="fw-bold fs-3 text-danger" id="statTotal">—</div>
+                <div class="text-muted small">Total Donations</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-pill">
+                <div class="fw-bold fs-3 text-primary" id="statLives">—</div>
+                <div class="text-muted small">Lives Saved</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-pill">
+                <div class="fw-bold fs-3 text-success" id="statLast">—</div>
+                <div class="text-muted small">Days Since Last</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div class="row g-3">
+        <div class="col-sm-6 col-md-4">
+          <a href="donation_history.html" class="text-decoration-none">
+            <div class="dashboard-card" style="cursor:pointer">
+              <div class="card-icon" style="background:rgba(239,68,68,.12);color:#ef4444"><i class="fas fa-history"></i></div>
+              <div><div class="card-label">View Donation History</div><div class="card-value" style="font-size:1rem;color:#374151">See all your donations</div></div>
+            </div>
+          </a>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <a href="update_profile.html" class="text-decoration-none">
+            <div class="dashboard-card" style="cursor:pointer">
+              <div class="card-icon" style="background:rgba(59,130,246,.12);color:#3b82f6"><i class="fas fa-user-pen"></i></div>
+              <div><div class="card-label">Update Profile</div><div class="card-value" style="font-size:1rem;color:#374151">Edit your details</div></div>
+            </div>
+          </a>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <a href="../pages/find_blood.html" class="text-decoration-none">
+            <div class="dashboard-card" style="cursor:pointer">
+              <div class="card-icon" style="background:rgba(16,185,129,.12);color:#10b981"><i class="fas fa-tint"></i></div>
+              <div><div class="card-label">Find Blood</div><div class="card-value" style="font-size:1rem;color:#374151">Check availability</div></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  if (!Auth.isLoggedIn() || Auth.getUser().role !== 'donor') { window.location.href = '../pages/login.html'; }
+  const user = Auth.getUser();
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('logoutLink').addEventListener('click', e => { e.preventDefault(); Auth.clearSession(); window.location.href = '../pages/login.html'; });
+
+  async function loadProfile() {
+    try {
+      const { donor } = await API.getMyDonorProfile();
+      if (!donor) { showToast('Donor profile not found.', 'warning'); return; }
+
+      document.getElementById('donorName').textContent    = donor.name;
+      document.getElementById('donorBloodGroup').innerHTML = Fmt.bloodBadge(donor.bloodGroup);
+      document.getElementById('donorContact').textContent = `${donor.phone || ''} ${donor.address ? '· ' + donor.address : ''}`.trim();
+      document.getElementById('statTotal').textContent   = donor.totalDonations ?? 0;
+      document.getElementById('statLives').textContent   = ((donor.totalDonations ?? 0) * 2.7).toFixed(0);
+
+      let daysSince = '—';
+      if (donor.lastDonationDate) {
+        const ms = Date.now() - new Date(donor.lastDonationDate);
+        daysSince = Math.floor(ms / 86400000);
+      }
+      document.getElementById('statLast').textContent = daysSince;
+
+      const elig = donor.isEligible;
+      const card = document.getElementById('eligCard');
+      card.className = `eligibility-card ${elig ? 'elig-yes' : 'elig-no'}`;
+      document.getElementById('eligIcon').innerHTML = elig ? '<i class="fas fa-circle-check"></i>' : '<i class="fas fa-clock"></i>';
+      document.getElementById('eligTitle').textContent = elig ? 'Eligible to Donate!' : 'Not Yet Eligible';
+      document.getElementById('eligMsg').textContent = elig
+        ? 'You can donate blood today. Visit your nearest LifeFlow center.'
+        : donor.lastDonationDate ? `Wait until 90 days have passed since your last donation (${Fmt.date(donor.lastDonationDate)}).` : 'No donation recorded yet.';
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+  loadProfile();
+</script>
+</body>
+</html>

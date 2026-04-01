@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LifeFlow – Blood Bank Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <style>
+    /* inline section styles */
+    .features-section { padding: 5rem 0; background: #fff; }
+    .feature-card {
+      background: var(--bg-light); border-radius: var(--radius); padding: 2rem 1.5rem;
+      text-align:center; transition: var(--transition); border: 1px solid var(--border);
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+    .feature-icon { font-size:2.2rem; color:var(--primary); margin-bottom:.75rem; }
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary) 0%, #DC2626 100%);
+      padding: 5rem 0; text-align:center; color:#fff;
+    }
+    .how-section { background: var(--bg-light); padding: 5rem 0; }
+    .step-circle {
+      width:48px; height:48px; border-radius:50%; background:var(--primary);
+      color:#fff; font-weight:800; font-size:1.1rem;
+      display:flex; align-items:center; justify-content:center; margin:0 auto .75rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────────────────── -->
+<nav class="navbar-lifeflow">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="index.html" class="brand-logo">Life<span>Flow</span></a>
+    <div class="d-flex align-items-center gap-2">
+      <a href="about.html"      class="d-none d-md-inline text-muted fw-500 me-2" style="font-size:.9rem">About</a>
+      <a href="find_blood.html" class="d-none d-md-inline text-muted fw-500 me-2" style="font-size:.9rem">Find Blood</a>
+      <a href="contact.html"    class="d-none d-md-inline text-muted fw-500 me-3" style="font-size:.9rem">Contact</a>
+      <a href="request_blood.html" class="d-none d-md-inline text-danger fw-600 me-3" style="font-size:.9rem">Request Blood</a>
+      <a href="register.html"   class="btn-donate-nav">Become a Donor</a>
+      <a href="../staff/staff_login.html" class="btn-login-nav">Staff Login</a>
+      <a href="../staff/staff_register.html" class="btn btn-sm btn-outline-danger rounded-pill px-3">Staff Register</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <p class="text-uppercase fw-600 mb-2" style="color:var(--primary);font-size:.8rem;letter-spacing:2px">
+          <i class="fas fa-tint me-1"></i> LifeFlow Blood Bank System
+        </p>
+        <h1>Every Drop <span class="highlight">Counts.</span><br>Save Lives Today.</h1>
+        <p class="hero-subtitle">
+          A modern, digital blood bank management platform connecting donors,
+          hospitals, and healthcare staff — ensuring the right blood reaches the right patient at the right time.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <a href="register.html" class="btn-hero-primary">
+            <i class="fas fa-heart"></i> Become a Donor
+          </a>
+          <a href="find_blood.html" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-600">
+            <i class="fas fa-search me-1"></i> Find Blood
+          </a>
+        </div>
+        <!-- Trust badges -->
+        <div class="d-flex align-items-center justify-content-center gap-4 mt-4 text-muted" style="font-size:.82rem">
+          <span><i class="fas fa-shield-alt text-success me-1"></i> Verified Donors</span>
+          <span><i class="fas fa-lock text-primary me-1"></i> Secure System</span>
+          <span><i class="fas fa-clock text-warning me-1"></i> 24/7 Support</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Emergency Blood Finder ────────────────────────────────────────────── -->
+<section class="py-5" style="background: linear-gradient(180deg, #fff5f5 0%, #f9fafb 100%)">
+  <div class="container">
+    <div class="blood-finder-card mx-auto">
+      <div class="text-center mb-3">
+        <i class="fas fa-search-plus fa-2x mb-2" style="color:var(--primary)"></i>
+        <h4 class="finder-title">Emergency Blood Finder</h4>
+        <p class="text-muted" style="font-size:.875rem">Select a blood group to check availability instantly</p>
+      </div>
+      <div class="blood-group-grid mb-4" id="bloodGroupGrid">
+        <div class="blood-pill" data-group="A+">A+</div>
+        <div class="blood-pill" data-group="A-">A−</div>
+        <div class="blood-pill" data-group="B+">B+</div>
+        <div class="blood-pill" data-group="B-">B−</div>
+        <div class="blood-pill" data-group="O+">O+</div>
+        <div class="blood-pill" data-group="O-">O−</div>
+        <div class="blood-pill" data-group="AB+">AB+</div>
+        <div class="blood-pill" data-group="AB-">AB−</div>
+      </div>
+      <div id="finderResult" class="d-none">
+        <hr/>
+        <div class="row g-3 text-center" id="finderCards"></div>
+        <div class="text-center mt-3">
+          <a href="find_blood.html" class="btn-primary-red">
+            <i class="fas fa-arrow-right"></i> Full Search &amp; Donors
+          </a>
+        </div>
+      </div>
+      <div id="finderLoading" class="d-none">
+        <div class="spinner-lifeflow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Section ─────────────────────────────────────────────────────── -->
+<section class="stats-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-800" style="font-size:2rem">Our Impact in Numbers</h2>
+      <p class="text-muted">Real-time statistics from our blood bank network</p>
+    </div>
+    <div class="row g-4" id="statsGrid">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-number" id="statDonors">—</div>
+          <div class="stat-label">Registered Donors</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-tint"></i></div>
+          <div class="stat-number" id="statUnits">—</div>
+          <div class="stat-label">Units Available</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-heart"></i></div>
+          <div class="stat-number" id="statLives">—</div>
+          <div class="stat-label">Lives Saved</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ──────────────────────────────────────────────────────────── -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-800" style="font-size:2rem">Everything a Blood Bank Needs</h2>
+      <p class="text-muted">Comprehensive modules for every aspect of blood bank operations</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-user-plus"></i></div>
+          <h6 class="fw-700">Donor Management</h6>
+          <p class="text-muted" style="font-size:.87rem">Register, track, and manage donor profiles with eligibility checks.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-vials"></i></div>
+          <h6 class="fw-700">Screening & Testing</h6>
+          <p class="text-muted" style="font-size:.87rem">HIV, Hepatitis, Malaria and Syphilis screening workflows built-in.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-boxes-stacked"></i></div>
+          <h6 class="fw-700">Inventory Control</h6>
+          <p class="text-muted" style="font-size:.87rem">Real-time stock tracking with expiry alerts and low-stock warnings.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-hospital-alt"></i></div>
+          <h6 class="fw-700">Hospital Requests</h6>
+          <p class="text-muted" style="font-size:.87rem">Hospitals can submit emergency blood requests and track status in real-time.</p>
+          <a href="request_blood.html" class="small text-danger fw-600 text-decoration-none">Submit Request <i class="fas fa-chevron-right ms-1"></i></a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+          <h6 class="fw-700">Analytics Dashboard</h6>
+          <p class="text-muted" style="font-size:.87rem">Visual reports — donation trends, blood usage and distribution charts.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-file-medical"></i></div>
+          <h6 class="fw-700">Reports Module</h6>
+          <p class="text-muted" style="font-size:.87rem">Generate stock, donation, issuance, and expired blood reports.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+          <h6 class="fw-700">Emergency Search</h6>
+          <p class="text-muted" style="font-size:.87rem">Instantly locate available blood groups and eligible donors.</p>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+          <h6 class="fw-700">Role-Based Access</h6>
+          <p class="text-muted" style="font-size:.87rem">Secure JWT auth with admin, staff, and donor permission levels.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ─────────────────────────────────────────────────────── -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-800" style="font-size:2rem">How It Works</h2>
+      <p class="text-muted">Simple four-step donation process</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3"><div class="step-circle">1</div><h6 class="fw-700">Register as Donor</h6><p class="text-muted" style="font-size:.85rem">Create your profile with blood group and contact details.</p></div>
+      <div class="col-md-3"><div class="step-circle">2</div><h6 class="fw-700">Visit & Donate</h6><p class="text-muted" style="font-size:.85rem">Staff records your donation at the blood bank centre.</p></div>
+      <div class="col-md-3"><div class="step-circle">3</div><h6 class="fw-700">Screening Tests</h6><p class="text-muted" style="font-size:.85rem">Blood is tested for HIV, Hepatitis and other pathogens.</p></div>
+      <div class="col-md-3"><div class="step-circle">4</div><h6 class="fw-700">Stock Updated</h6><p class="text-muted" style="font-size:.85rem">Cleared units are added to inventory and made available for patients.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="fw-800 mb-3" style="font-size:2.2rem">Ready to Save a Life?</h2>
+    <p class="mb-4 opacity-75">Join thousands of donors who make a difference every day.</p>
+    <a href="register.html" class="btn btn-light text-danger fw-700 px-5 py-3 rounded-pill me-3">
+      <i class="fas fa-heart me-2"></i>Register as Donor
+    </a>
+    <a href="contact.html" class="btn btn-outline-light fw-600 px-4 py-3 rounded-pill">
+      Contact Us
+    </a>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="brand-logo">LifeFlow</span>
+      <p class="mt-1 mb-0">© 2026 LifeFlow Blood Bank Management System. All rights reserved.</p>
+    </div>
+    <div class="d-flex gap-4 flex-wrap" style="font-size:.85rem">
+      <a href="about.html">About</a>
+      <a href="find_blood.html">Find Blood</a>
+      <a href="contact.html">Contact</a>
+      <a href="../staff/staff_login.html">Staff Login</a>
+      <a href="../staff/staff_register.html">Staff Register</a>
+    </div>
+    <div>
+      <i class="fas fa-phone-volume me-1" style="color:var(--primary)"></i>
+      Emergency: <strong class="text-white">1800-BLOOD-HELP</strong>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  /* ── Load Stats ─────────────────────────────────────────────────────── */
+  (async () => {
+    try {
+      const r = await API.getPublicStats();
+      document.getElementById('statDonors').textContent = r.stats.totalDonors.toLocaleString();
+      document.getElementById('statUnits').textContent  = r.stats.totalUnits.toLocaleString();
+      document.getElementById('statLives').textContent  = r.stats.livesSaved.toLocaleString();
+    } catch { /* silently fail for public page */ }
+  })();
+
+  /* ── Emergency Blood Finder ─────────────────────────────────────────── */
+  document.querySelectorAll('.blood-pill').forEach(pill => {
+    pill.addEventListener('click', async function () {
+      document.querySelectorAll('.blood-pill').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+
+      const group   = this.dataset.group;
+      const loading = document.getElementById('finderLoading');
+      const result  = document.getElementById('finderResult');
+      const cards   = document.getElementById('finderCards');
+
+      loading.classList.remove('d-none');
+      result.classList.add('d-none');
+
+      try {
+        const [stockRes, donorsRes] = await Promise.all([
+          fetch(`http://localhost:5000/api/stock/${encodeURIComponent(group)}`).then(r => r.json()),
+          API.searchDonors(group)
+        ]);
+        const units  = stockRes.stock ? stockRes.stock.unitsAvailable : 0;
+        const donors = donorsRes.count || 0;
+
+        const statusColor = units === 0 ? 'danger' : units < 10 ? 'warning' : 'success';
+        const statusText  = units === 0 ? 'Critical' : units < 10 ? 'Low Stock' : 'Available';
+
+        cards.innerHTML = `
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-${statusColor} bg-opacity-10 border border-${statusColor}">
+              <div style="font-size:1.8rem;font-weight:800;color:var(--primary)">${group}</div>
+              <small class="text-muted">Blood Group</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-light border">
+              <div style="font-size:1.8rem;font-weight:800;color:var(--text-dark)">${units}</div>
+              <small class="text-muted">Units Available</small>
+              <span class="d-block badge bg-${statusColor} mt-1">${statusText}</span>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-light border">
+              <div style="font-size:1.8rem;font-weight:800;color:var(--text-dark)">${donors}</div>
+              <small class="text-muted">Eligible Donors</small>
+            </div>
+          </div>`;
+
+        loading.classList.add('d-none');
+        result.classList.remove('d-none');
+      } catch (e) {
+        loading.classList.add('d-none');
+        cards.innerHTML = `<div class="col-12 text-center text-muted"><i class="fas fa-server me-1"></i>Could not connect to server. Please ensure the backend is running.</div>`;
+        result.classList.remove('d-none');
+      }
+    });
+  });
+</script>
+</body>
+</html>

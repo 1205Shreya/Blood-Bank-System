@@ -1,0 +1,33 @@
+{
+  "name": "lifeflow-bloodbank-backend",
+  "version": "1.0.0",
+  "description": "LifeFlow Blood Bank Management System - Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "kill-port 5000 && nodemon server.js",
+    "seed:dummy": "node scripts/seedDummyData.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^6.9.0",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.6.0",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "kill-port": "^2.0.1",
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["bloodbank", "healthcare", "nodejs", "express", "mongodb"],
+  "author": "LifeFlow Team",
+  "license": "MIT"
+}

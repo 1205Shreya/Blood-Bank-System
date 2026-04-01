@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Issue Blood – LifeFlow Staff</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-text">LifeFlow</div><div class="logo-sub">Staff Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">General</div>
+      <a href="staff_dashboard.html"        class="sidebar-link"><i class="fas fa-gauge"></i> Dashboard</a>
+      <a href="../admin/manage_donors.html"    class="sidebar-link"><i class="fas fa-users"></i> Manage Donors</a>
+      <a href="../admin/manage_stock.html"     class="sidebar-link"><i class="fas fa-tint"></i> Blood Inventory</a>
+      <a href="../admin/manage_requests.html"  class="sidebar-link"><i class="fas fa-hospital"></i> Blood Requests</a>
+      <a href="../admin/donation_records.html" class="sidebar-link"><i class="fas fa-droplet"></i> Donation Records</a>
+      <a href="../admin/reports.html"          class="sidebar-link"><i class="fas fa-chart-bar"></i> Reports</a>
+      <div class="nav-section-label">Staff Tools</div>
+      <a href="add_donation.html"  class="sidebar-link"><i class="fas fa-plus-circle"></i> Add Donation</a>
+      <a href="issue_blood.html"   class="sidebar-link active"><i class="fas fa-share-from-square"></i> Issue Blood</a>
+      <div class="nav-section-label">Account</div>
+      <a href="#" id="logoutLink" class="sidebar-link text-danger"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user-name" id="sidebarName">—</div><div class="sidebar-user-role" id="sidebarRole">—</div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title"><i class="fas fa-share-from-square me-2 text-danger"></i>Issue Blood</div></div>
+    <div class="page-content">
+
+      <!-- Approved Requests -->
+      <div class="table-card mb-4">
+        <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+          <h6 class="mb-0 fw-bold">Approved Requests</h6>
+          <button class="btn btn-sm btn-outline-secondary" onclick="loadApproved()"><i class="fas fa-refresh me-1"></i> Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>#</th><th>Patient</th><th>Hospital</th><th>Blood</th><th>Units</th><th>Urgency</th><th>Date</th><th>Stock</th><th>Issue</th></tr></thead>
+            <tbody id="approvedBody">
+              <tr><td colspan="9" class="text-center py-4"><div class="spinner-lifeflow"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recently Issued -->
+      <div class="table-card">
+        <div class="p-3 border-bottom"><h6 class="mb-0 fw-bold">Recently Issued</h6></div>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>#</th><th>Request ID</th><th>Blood</th><th>Units Issued</th><th>Issue Date</th><th>Issued By</th></tr></thead>
+            <tbody id="issuedBody">
+              <tr><td colspan="6" class="text-center py-4"><div class="spinner-lifeflow"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Issue Modal -->
+<div class="modal fade" id="issueModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="fas fa-share-from-square text-danger me-2"></i>Confirm Blood Issue</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body" id="issueModalBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+      <button type="button" class="btn-primary-red" id="confirmIssueBtn">Confirm Issue</button>
+    </div>
+  </div></div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  Auth.requireAuth();
+  Auth.requireRole(['admin', 'staff']);
+  const user = Auth.getUser();
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('sidebarRole').textContent = user.role;
+  document.getElementById('logoutLink').addEventListener('click', e => { e.preventDefault(); Auth.clearSession(); window.location.href = '../pages/login.html'; });
+
+  let stockCache = {};
+
+  async function loadApproved() {
+    document.getElementById('approvedBody').innerHTML = `<tr><td colspan="9" class="text-center py-4"><div class="spinner-lifeflow" style="width:28px;height:28px;margin:auto"></div></td></tr>`;
+    try {
+      const [{ requests }, { stock }] = await Promise.all([API.getRequests('?status=Approved&limit=50'), API.getStock()]);
+      (stock || []).forEach(s => { stockCache[s.bloodGroup] = s.unitsAvailable; });
+
+      if (!requests.length) {
+        document.getElementById('approvedBody').innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4"><div class="empty-state"><i class="fas fa-circle-check"></i>No approved requests pending issue.</div></td></tr>`;
+        return;
+      }
+
+      document.getElementById('approvedBody').innerHTML = requests.map((r, i) => {
+        const avail = stockCache[r.bloodGroup] ?? 0;
+        const canIssue = avail >= r.unitsRequired;
+        return `<tr>
+          <td>${i + 1}</td>
+          <td class="fw-600">${r.patientName}</td>
+          <td>${r.hospitalName}</td>
+          <td>${Fmt.bloodBadge(r.bloodGroup)}</td>
+          <td>${r.unitsRequired}</td>
+          <td>${Fmt.urgencyBadge(r.urgencyLevel)}</td>
+          <td>${Fmt.date(r.requestDate)}</td>
+          <td><span class="badge ${avail < 10 ? 'bg-danger' : 'bg-success'}">${avail} avail.</span></td>
+          <td>
+            <button class="btn btn-sm btn-primary-red" onclick="openIssue('${r._id}')" ${canIssue ? '' : 'disabled'} title="${canIssue ? 'Issue blood' : 'Insufficient stock'}">
+              <i class="fas fa-share-from-square"></i> ${canIssue ? 'Issue' : 'Low Stock'}
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+
+  async function loadIssued() {
+    document.getElementById('issuedBody').innerHTML = `<tr><td colspan="6" class="text-center py-4"><div class="spinner-lifeflow" style="width:28px;height:28px;margin:auto"></div></td></tr>`;
+    try {
+      const { issues } = await API.getIssues();
+      if (!issues.length) { document.getElementById('issuedBody').innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No issues recorded yet.</td></tr>`; return; }
+      document.getElementById('issuedBody').innerHTML = issues.slice(0, 20).map((iss, i) => `<tr>
+        <td>${i + 1}</td>
+        <td class="font-monospace" style="font-size:.8rem">${iss.requestId?._id?.slice(-8) || '—'}</td>
+        <td>${Fmt.bloodBadge(iss.bloodGroup)}</td>
+        <td>${iss.unitsIssued}</td>
+        <td>${Fmt.datetime(iss.issueDate)}</td>
+        <td>${iss.issuedBy?.name || '—'}</td>
+      </tr>`).join('');
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+
+  let pendingIssueId = null;
+  async function openIssue(requestId) {
+    try {
+      const { request: r } = await API.getRequest(requestId);
+      const avail = stockCache[r.bloodGroup] ?? '?';
+      document.getElementById('issueModalBody').innerHTML = `
+        <div class="row g-3">
+          <div class="col-6"><strong>Patient:</strong><br>${r.patientName}</div>
+          <div class="col-6"><strong>Hospital:</strong><br>${r.hospitalName}</div>
+          <div class="col-6"><strong>Blood Group:</strong><br>${Fmt.bloodBadge(r.bloodGroup)}</div>
+          <div class="col-6"><strong>Units Required:</strong><br>${r.unitsRequired}</div>
+          <div class="col-6"><strong>Urgency:</strong><br>${Fmt.urgencyBadge(r.urgencyLevel)}</div>
+          <div class="col-6"><strong>Available Stock:</strong><br><span class="badge ${avail < 10 ? 'bg-danger' : 'bg-success'}">${avail} units</span></div>
+        </div>
+        <div class="alert alert-warning mt-3 py-2" style="font-size:.875rem"><i class="fas fa-triangle-exclamation me-1"></i>This will deduct <strong>${r.unitsRequired} unit(s)</strong> of <strong>${r.bloodGroup}</strong> from inventory.</div>`;
+      pendingIssueId = requestId;
+      document.getElementById('confirmIssueBtn').onclick = confirmIssue;
+      new bootstrap.Modal(document.getElementById('issueModal')).show();
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+
+  async function confirmIssue() {
+    try {
+      await API.issueBlood(pendingIssueId);
+      bootstrap.Modal.getInstance(document.getElementById('issueModal')).hide();
+      showToast('Blood issued successfully.', 'success');
+      loadApproved();
+      loadIssued();
+    } catch (err) {
+      bootstrap.Modal.getInstance(document.getElementById('issueModal')).hide();
+      showToast(err.message, 'danger');
+    }
+  }
+
+  loadApproved();
+  loadIssued();
+</script>
+</body>
+</html>

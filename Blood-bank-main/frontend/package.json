@@ -1,0 +1,14 @@
+{
+  "name": "lifeflow-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LifeFlow static frontend",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "dev:strict": "STRICT_PORT=true node dev-server.js",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "kill-port": "^2.0.1"
+  }
+}

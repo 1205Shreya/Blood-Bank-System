@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<nav class="navbar-lifeflow">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="index.html" class="brand-logo">Life<span>Flow</span></a>
+    <div class="d-flex gap-2">
+      <a href="index.html"    class="btn-login-nav">Home</a>
+      <a href="register.html" class="btn-donate-nav">Become a Donor</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <!-- Hero -->
+  <div class="text-center mb-5">
+    <h1 class="fw-800" style="font-size:2.4rem">About <span style="color:var(--primary)">LifeFlow</span></h1>
+    <p class="text-muted lead">Advanced Blood Bank Management System for modern healthcare</p>
+  </div>
+
+  <!-- Mission -->
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-6">
+      <p class="text-uppercase fw-600 mb-2" style="color:var(--primary);font-size:.8rem;letter-spacing:2px">Our Mission</p>
+      <h2 class="fw-800 mb-3">Bridging the Gap Between Donors and Patients</h2>
+      <p class="text-muted">LifeFlow is a comprehensive digital platform designed to modernise blood bank operations. We connect blood donors, medical staff, and hospitals on one unified system — ensuring every unit of blood is tracked, screened, and delivered efficiently.</p>
+      <p class="text-muted">By digitising the entire donation lifecycle — from registration to screening to dispensing — LifeFlow reduces response times in critical situations and ensures no unit is wasted.</p>
+    </div>
+    <div class="col-lg-6">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="abtDonors">0</div><div class="stat-label">Donors Registered</div></div>
+        </div>
+        <div class="col-6">
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-tint"></i></div><div class="stat-number" id="abtUnits">0</div><div class="stat-label">Units in Stock</div></div>
+        </div>
+        <div class="col-6">
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-heart"></i></div><div class="stat-number" id="abtLives">0</div><div class="stat-label">Lives Saved</div></div>
+        </div>
+        <div class="col-6">
+          <div class="stat-card"><div class="stat-icon"><i class="fas fa-hospital"></i></div><div class="stat-number" id="abtGroups">0</div><div class="stat-label">Blood Groups Supported</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modules -->
+  <div class="mb-5">
+    <h4 class="fw-800 mb-4">System Modules</h4>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon red flex-shrink-0"><i class="fas fa-user-plus"></i></div>
+          <div><h6 class="fw-700 mb-1">Donor Management</h6><p class="text-muted mb-0" style="font-size:.85rem">Full CRUD for donor profiles, 90-day eligibility rule, history tracking.</p></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon blue flex-shrink-0"><i class="fas fa-vials"></i></div>
+          <div><h6 class="fw-700 mb-1">Donation & Screening</h6><p class="text-muted mb-0" style="font-size:.85rem">HIV, Hepatitis B/C, Malaria, Syphilis screening with automatic stock adjustment.</p></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon green flex-shrink-0"><i class="fas fa-boxes-stacked"></i></div>
+          <div><h6 class="fw-700 mb-1">Blood Inventory</h6><p class="text-muted mb-0" style="font-size:.85rem">Real-time stock for all 8 blood groups with low-stock alerts.</p></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon amber flex-shrink-0"><i class="fas fa-hospital"></i></div>
+          <div><h6 class="fw-700 mb-1">Hospital Requests</h6><p class="text-muted mb-0" style="font-size:.85rem">Request management with Pending → Approved → Issued → Rejected workflow.</p></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon purple flex-shrink-0"><i class="fas fa-chart-pie"></i></div>
+          <div><h6 class="fw-700 mb-1">Analytics</h6><p class="text-muted mb-0" style="font-size:.85rem">Blood distribution pie, monthly donation line, and usage bar charts.</p></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="d-flex gap-3 p-3 bg-white rounded-3 border shadow-sm">
+          <div class="dash-card-icon red flex-shrink-0"><i class="fas fa-shield-halved"></i></div>
+          <div><h6 class="fw-700 mb-1">Security</h6><p class="text-muted mb-0" style="font-size:.85rem">JWT auth, bcrypt hashing, role-based access for Admin, Staff and Donor.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="p-4 bg-white rounded-3 border shadow-sm">
+    <h5 class="fw-700 mb-3"><i class="fas fa-code me-2 text-danger"></i>Technology Stack</h5>
+    <div class="row g-3">
+      <div class="col-sm-6 col-md-3 text-center">
+        <div class="badge bg-warning text-dark px-3 py-2 fs-6 mb-1 d-block">Frontend</div>
+        <small class="text-muted">HTML5 · CSS3 · Bootstrap 5 · JavaScript · Chart.js</small>
+      </div>
+      <div class="col-sm-6 col-md-3 text-center">
+        <div class="badge bg-success px-3 py-2 fs-6 mb-1 d-block">Backend</div>
+        <small class="text-muted">Node.js · Express.js · REST API · JWT</small>
+      </div>
+      <div class="col-sm-6 col-md-3 text-center">
+        <div class="badge bg-info px-3 py-2 fs-6 mb-1 d-block">Database</div>
+        <small class="text-muted">MongoDB Atlas · Mongoose ORM</small>
+      </div>
+      <div class="col-sm-6 col-md-3 text-center">
+        <div class="badge bg-secondary px-3 py-2 fs-6 mb-1 d-block">Architecture</div>
+        <small class="text-muted">MVC Pattern · Modular · Scalable</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer mt-5">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><span class="brand-logo">LifeFlow</span><p class="mt-1 mb-0">© 2026 LifeFlow Blood Bank Management System</p></div>
+    <div><i class="fas fa-phone-volume me-1" style="color:var(--primary)"></i>Emergency: <strong class="text-white">1800-BLOOD-HELP</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  // Load public stats for About page using /api/stats
+  async function loadAboutStats() {
+    try {
+      const res = await API.getStats();
+      document.getElementById('abtDonors').textContent = res.totalDonors;
+      document.getElementById('abtUnits').textContent  = res.totalUnits;
+      document.getElementById('abtLives').textContent  = res.livesSaved;
+      document.getElementById('abtGroups').textContent = res.bloodGroupsSupported;
+    } catch (err) {
+      // fail silently for public page
+    }
+  }
+
+  // Refresh when another tab/page signals stats update
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lf_stats_updated') loadAboutStats();
+  });
+
+  document.addEventListener('DOMContentLoaded', loadAboutStats);
+</script>
+</body>
+</html>

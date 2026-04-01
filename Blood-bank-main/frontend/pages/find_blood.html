@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find Blood – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar-lifeflow">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="index.html" class="brand-logo">Life<span>Flow</span></a>
+    <div class="d-flex gap-2">
+      <a href="index.html"    class="btn-login-nav">Home</a>
+      <a href="register.html" class="btn-donate-nav">Become a Donor</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <i class="fas fa-tint fa-3x mb-3" style="color:var(--primary)"></i>
+    <h2 class="fw-800">Find Blood</h2>
+    <p class="text-muted">Check real-time blood inventory and locate eligible donors</p>
+  </div>
+
+  <!-- Search Panel -->
+  <div class="blood-finder-card mx-auto mb-5">
+    <h6 class="fw-700 mb-3"><i class="fas fa-search me-2 text-danger"></i>Search by Blood Group</h6>
+    <div class="blood-group-grid mb-3">
+      <div class="blood-pill" data-group="A+">A+</div>
+      <div class="blood-pill" data-group="A-">A−</div>
+      <div class="blood-pill" data-group="B+">B+</div>
+      <div class="blood-pill" data-group="B-">B−</div>
+      <div class="blood-pill" data-group="O+">O+</div>
+      <div class="blood-pill" data-group="O-">O−</div>
+      <div class="blood-pill" data-group="AB+">AB+</div>
+      <div class="blood-pill" data-group="AB-">AB−</div>
+    </div>
+    <button class="btn-primary-red w-100 justify-content-center py-2" id="searchBtn">
+      <i class="fas fa-search me-1"></i> Search
+    </button>
+  </div>
+
+  <!-- Full stock overview -->
+  <h5 class="fw-700 mb-3"><i class="fas fa-boxes-stacked me-2 text-danger"></i>Current Blood Inventory</h5>
+  <div class="row g-3 mb-5" id="stockGrid">
+    <div class="col-12 text-center py-4"><div class="spinner-lifeflow"></div></div>
+  </div>
+
+  <!-- Search Results -->
+  <div id="searchSection" class="d-none">
+    <h5 class="fw-700 mb-3" id="searchResultTitle"></h5>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Donor Name</th>
+              <th>Blood Group</th>
+              <th>Gender</th>
+              <th>Age</th>
+              <th>Location</th>
+              <th>Contact</th>
+            </tr>
+          </thead>
+          <tbody id="donorResultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer mt-5">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><span class="brand-logo">LifeFlow</span><p class="mt-1 mb-0">© 2026 LifeFlow Blood Bank Management System</p></div>
+    <div><i class="fas fa-phone-volume me-1" style="color:var(--primary)"></i>Emergency: <strong class="text-white">1800-BLOOD-HELP</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  let selectedGroup = null;
+
+  // Load inventory
+  async function loadStock() {
+    try {
+      const { stock } = await API.getStock();
+      const grid = document.getElementById('stockGrid');
+      grid.innerHTML = stock.map(s => {
+        const pct    = Math.min(100, (s.unitsAvailable / 50) * 100);
+        const cls    = s.unitsAvailable === 0 ? 'low' : s.unitsAvailable < 10 ? 'low' : 'ok';
+        const badge  = s.unitsAvailable === 0 ? '<span class="badge bg-danger ms-1">Empty</span>'
+                     : s.unitsAvailable < 10  ? '<span class="badge bg-warning ms-1">Low</span>'
+                     : '<span class="badge bg-success ms-1">OK</span>';
+        return `
+          <div class="col-6 col-md-3">
+            <div class="blood-stock-card">
+              <span class="blood-type-badge">${s.bloodGroup}</span>
+              <div class="blood-units mt-2">${s.unitsAvailable}</div>
+              <div class="blood-units-label">units ${badge}</div>
+              <div class="stock-bar mt-2"><div class="stock-bar-fill ${cls}" style="width:${pct}%"></div></div>
+            </div>
+          </div>`;
+      }).join('');
+    } catch {
+      document.getElementById('stockGrid').innerHTML = `
+        <div class="col-12 text-center text-muted py-4">
+          <i class="fas fa-server fa-2x mb-2 d-block"></i>Could not load inventory — backend may be offline.
+        </div>`;
+    }
+  }
+
+  // Blood group selection
+  document.querySelectorAll('.blood-pill').forEach(p => {
+    p.addEventListener('click', function () {
+      document.querySelectorAll('.blood-pill').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+      selectedGroup = this.dataset.group;
+    });
+  });
+
+  // Search donors
+  document.getElementById('searchBtn').addEventListener('click', async () => {
+    if (!selectedGroup) { alert('Please select a blood group first.'); return; }
+    try {
+      const { donors, count } = await API.searchDonors(selectedGroup);
+      const sec   = document.getElementById('searchSection');
+      const tbody = document.getElementById('donorResultBody');
+      const title = document.getElementById('searchResultTitle');
+
+      title.innerHTML = `<i class="fas fa-users me-2 text-danger"></i>Eligible ${selectedGroup} Donors (${count})`;
+
+      if (!count) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">No eligible donors found for ${selectedGroup}.</td></tr>`;
+      } else {
+        tbody.innerHTML = donors.map((d, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="fw-600">${d.name}</td>
+            <td>${Fmt.bloodBadge(d.bloodGroup)}</td>
+            <td>${d.gender}</td>
+            <td>${d.age}</td>
+            <td>${d.address}</td>
+            <td>${d.phone}</td>
+          </tr>`).join('');
+      }
+      sec.classList.remove('d-none');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  });
+
+  loadStock();
+</script>
+</body>
+</html>

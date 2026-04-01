@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width:520px">
+    <div class="auth-logo">LifeFlow</div>
+    <p class="auth-subtitle">Create your donor account</p>
+
+    <div id="alertBox" class="d-none alert py-2" style="font-size:.875rem"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Full Name</label>
+          <input id="name" type="text" class="form-control" placeholder="John Doe" required/>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email Address</label>
+          <input id="email" type="email" class="form-control" placeholder="you@example.com" required/>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <input id="password" type="password" class="form-control" placeholder="Min. 6 characters" required/>
+            <button type="button" class="input-group-text bg-light" id="togglePwd">
+              <i class="fas fa-eye text-muted"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Confirm Password</label>
+          <input id="confirmPassword" type="password" class="form-control" placeholder="Repeat password" required/>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Blood Group</label>
+          <select id="bloodGroup" class="form-select" required>
+            <option value="">Select…</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Gender</label>
+          <select id="gender" class="form-select" required>
+            <option value="">Select…</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label">Age</label>
+          <input id="age" type="number" class="form-control" placeholder="25" min="18" max="65" required/>
+        </div>
+        <div class="col-sm-8">
+          <label class="form-label">Phone Number</label>
+          <input id="phone" type="tel" class="form-control" placeholder="9876543210" required/>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Address</label>
+          <textarea id="address" class="form-control" rows="2" placeholder="123 Main St, City" required></textarea>
+        </div>
+
+        <!-- Medical Screening Section -->
+        <div class="col-12 mt-4">
+          <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-notes-medical me-2 text-primary"></i>Medical Screening</h6>
+          <p class="text-muted mb-3" style="font-size: .85rem;">Have you ever tested positive for any of the following?</p>
+          
+          <div class="row g-2">
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input disease-check" type="checkbox" value="HIV" id="hiv">
+                <label class="form-check-label" for="hiv">HIV / AIDS</label>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input disease-check" type="checkbox" value="HepatitisB" id="hepb">
+                <label class="form-check-label" for="hepb">Hepatitis B</label>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input disease-check" type="checkbox" value="HepatitisC" id="hepc">
+                <label class="form-check-label" for="hepc">Hepatitis C</label>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input disease-check" type="checkbox" value="Malaria" id="malaria">
+                <label class="form-check-label" for="malaria">Malaria</label>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input disease-check" type="checkbox" value="Syphilis" id="syphilis">
+                <label class="form-check-label" for="syphilis">Syphilis</label>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="form-check custom-check">
+                <input class="form-check-input" type="checkbox" id="noneAbove" checked>
+                <label class="form-check-label fw-bold text-success" for="noneAbove">None of these</label>
+              </div>
+            </div>
+          </div>
+          
+          <div id="screeningWarning" class="alert alert-warning d-none mt-3 py-2" style="font-size: .85rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i> Note: You may not be eligible to donate blood based on these selections.
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary-red w-100 justify-content-center py-2 mt-4" id="submitBtn">
+        <i class="fas fa-user-plus me-1"></i> Create Account
+      </button>
+    </form>
+
+    <hr class="my-4"/>
+    <p class="text-center text-muted" style="font-size:.875rem">
+      Already have an account?
+      <a href="login.html" class="text-danger fw-600">Sign in</a>
+    </p>
+    <p class="text-center">
+      <a href="index.html" class="text-muted" style="font-size:.8rem">
+        <i class="fas fa-arrow-left me-1"></i>Back to Home
+      </a>
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  const VALID_BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+  function setFieldError(el, message) {
+    const parent = el.closest('.col-12, .col-sm-6, .col-sm-4');
+    if (parent) {
+      let err = parent.querySelector('.field-error');
+      if (!err) {
+        err = document.createElement('div');
+        err.className = 'field-error text-danger mt-1';
+        err.style.fontSize = '0.8rem';
+        parent.appendChild(err);
+      }
+      err.textContent = message;
+    }
+    el.classList.add('border', 'border-danger');
+  }
+
+  function clearFieldError(el) {
+    const parent = el.closest('.col-12, .col-sm-6, .col-sm-4');
+    if (parent) {
+      const err = parent.querySelector('.field-error');
+      if (err) err.remove();
+    }
+    el.classList.remove('border', 'border-danger');
+  }
+
+  function validateRegisterFields() {
+    let valid = true;
+    const name = document.getElementById('name');
+    const age = document.getElementById('age');
+    const email = document.getElementById('email');
+    const bloodGroup = document.getElementById('bloodGroup');
+    const phone = document.getElementById('phone');
+    const gender = document.getElementById('gender');
+    const address = document.getElementById('address');
+
+    // Name
+    const nameValue = name.value.trim();
+    if (nameValue.length < 3 || !/^[A-Za-z ]+$/.test(nameValue)) {
+      setFieldError(name, 'Name must be at least 3 letters and letters/spaces only'); valid = false;
+    } else clearFieldError(name);
+
+    // Age
+    const ageValue = Number(age.value);
+    if (!Number.isInteger(ageValue) || ageValue < 18 || ageValue > 65) {
+      setFieldError(age, 'Age must be a number between 18 and 65'); valid = false;
+    } else clearFieldError(age);
+
+    // Email
+    if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
+      setFieldError(email, 'Valid email is required'); valid = false;
+    } else clearFieldError(email);
+
+    // Blood group
+    if (!VALID_BLOOD_GROUPS.includes(bloodGroup.value)) {
+      setFieldError(bloodGroup, 'Select a valid blood group'); valid = false;
+    } else clearFieldError(bloodGroup);
+
+    // Phone
+    if (!/^[0-9]{10}$/.test(phone.value.trim())) {
+      setFieldError(phone, 'Phone must be exactly 10 digits'); valid = false;
+    } else clearFieldError(phone);
+
+    // Gender
+    if (!['Male', 'Female', 'Other'].includes(gender.value)) {
+      setFieldError(gender, 'Select gender'); valid = false;
+    } else clearFieldError(gender);
+
+    // Address
+    if (!address.value.trim()) {
+      setFieldError(address, 'Address is required'); valid = false;
+    } else clearFieldError(address);
+
+    document.getElementById('submitBtn').disabled = !valid;
+    return valid;
+  }
+
+  function attachRegisterLiveValidation() {
+    ['name','age','email','bloodGroup','phone','gender','address'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', validateRegisterFields);
+      el.addEventListener('blur', validateRegisterFields);
+    });
+
+    const diseaseChecks = document.querySelectorAll('.disease-check');
+    const noneCheck = document.getElementById('noneAbove');
+    const warning = document.getElementById('screeningWarning');
+
+    diseaseChecks.forEach(ch => {
+      ch.addEventListener('change', () => {
+        if (ch.checked) {
+          noneCheck.checked = false;
+          warning.classList.remove('d-none');
+        } else if (![...diseaseChecks].some(c => c.checked)) {
+          noneCheck.checked = true;
+          warning.classList.add('d-none');
+        }
+      });
+    });
+
+    noneCheck.addEventListener('change', () => {
+      if (noneCheck.checked) {
+        diseaseChecks.forEach(ch => ch.checked = false);
+        warning.classList.add('d-none');
+      } else if (![...diseaseChecks].some(c => c.checked)) {
+        noneCheck.checked = true; // Force at least one selection
+      }
+    });
+
+    validateRegisterFields();
+  }
+
+  // Role-based redirect
+  if (Auth.isLoggedIn()) {
+    const role = Auth.getUser()?.role;
+    if (role === 'donor') window.location.href = '../donor/donor_dashboard.html';
+  }
+
+  attachRegisterLiveValidation();
+
+  document.getElementById('togglePwd').addEventListener('click', function () {
+    const pwd  = document.getElementById('password');
+    const icon = this.querySelector('i');
+    if (pwd.type === 'password') { pwd.type = 'text';     icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+    else                         { pwd.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!validateRegisterFields()) { alert('Please fix form errors before submitting.'); return; }
+    const alertBox = document.getElementById('alertBox');
+    const btn      = document.getElementById('submitBtn');
+    alertBox.classList.add('d-none');
+
+    const password = document.getElementById('password').value;
+    if (password !== document.getElementById('confirmPassword').value) {
+      alertBox.className = 'alert alert-danger py-2'; alertBox.textContent = 'Passwords do not match.';
+      alertBox.classList.remove('d-none'); return;
+    }
+    if (password.length < 6) {
+      alertBox.className = 'alert alert-danger py-2'; alertBox.textContent = 'Password must be at least 6 characters.';
+      alertBox.classList.remove('d-none'); return;
+    }
+
+    btn.disabled  = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Creating account…';
+
+    try {
+      // 1. Register user account
+      const diseases = [...document.querySelectorAll('.disease-check:checked')].map(ch => ch.value);
+      
+      const result = await API.register({
+        name    : document.getElementById('name').value.trim(),
+        email   : document.getElementById('email').value.trim(),
+        password,
+        role    : 'donor',
+        bloodGroup: document.getElementById('bloodGroup').value,
+        gender    : document.getElementById('gender').value,
+        age       : parseInt(document.getElementById('age').value),
+        phone     : document.getElementById('phone').value.trim(),
+        address   : document.getElementById('address').value.trim(),
+        diseases
+      });
+      Auth.setSession(result.token, result.user);
+      // Signal other pages to refresh stats (live update)
+      try { localStorage.setItem('lf_stats_updated', Date.now().toString()); } catch (e) {}
+
+      alertBox.className = 'alert alert-success py-2';
+      alertBox.textContent = '✅ Account created! Redirecting to your dashboard…';
+      alertBox.classList.remove('d-none');
+      setTimeout(() => window.location.href = '../donor/donor_dashboard.html', 1500);
+
+    } catch (err) {
+      alertBox.className = 'alert alert-danger py-2';
+      alertBox.textContent = err.message || 'Registration failed. Please try again.';
+      alertBox.classList.remove('d-none');
+      btn.disabled  = false;
+      btn.innerHTML = '<i class="fas fa-user-plus me-1"></i> Create Account';
+    }
+  });
+</script>
+</body>
+</html>

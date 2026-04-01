@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Donation – LifeFlow Staff</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-text">LifeFlow</div><div class="logo-sub">Staff Panel</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">General</div>
+      <a href="staff_dashboard.html"        class="sidebar-link"><i class="fas fa-gauge"></i> Dashboard</a>
+      <a href="../admin/manage_donors.html"    class="sidebar-link"><i class="fas fa-users"></i> Manage Donors</a>
+      <a href="../admin/manage_stock.html"     class="sidebar-link"><i class="fas fa-tint"></i> Blood Inventory</a>
+      <a href="../admin/manage_requests.html"  class="sidebar-link"><i class="fas fa-hospital"></i> Blood Requests</a>
+      <a href="../admin/donation_records.html" class="sidebar-link"><i class="fas fa-droplet"></i> Donation Records</a>
+      <a href="../admin/reports.html"          class="sidebar-link"><i class="fas fa-chart-bar"></i> Reports</a>
+      <div class="nav-section-label">Staff Tools</div>
+      <a href="add_donation.html"  class="sidebar-link active"><i class="fas fa-plus-circle"></i> Add Donation</a>
+      <a href="issue_blood.html"   class="sidebar-link"><i class="fas fa-share-from-square"></i> Issue Blood</a>
+      <div class="nav-section-label">Account</div>
+      <a href="#" id="logoutLink" class="sidebar-link text-danger"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user-name" id="sidebarName">—</div><div class="sidebar-user-role" id="sidebarRole">—</div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title"><i class="fas fa-plus-circle me-2 text-danger"></i>Record New Donation</div></div>
+    <div class="page-content">
+      <div class="row g-4">
+
+        <!-- Step 1: Find Donor -->
+        <div class="col-md-5">
+          <div class="bg-white border rounded-3 p-4">
+            <h6 class="mb-3 fw-bold"><span class="badge bg-danger me-2">1</span>Find Donor</h6>
+            <div class="input-group mb-3">
+              <input id="donorSearch" type="text" class="form-control" placeholder="Search by name or phone…"/>
+              <button class="btn btn-outline-danger" onclick="searchDonors()"><i class="fas fa-search"></i></button>
+            </div>
+            <div id="searchResults"></div>
+            <!-- Selected donor card -->
+            <div id="selectedDonor" class="d-none p-3 border rounded-3 bg-light">
+              <div class="fw-bold" id="sdName">—</div>
+              <div id="sdBg" class="mt-1"></div>
+              <div class="text-muted small mt-1" id="sdInfo">—</div>
+              <div id="sdEligibility" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Donation Form -->
+        <div class="col-md-7">
+          <div class="bg-white border rounded-3 p-4">
+            <h6 class="mb-3 fw-bold"><span class="badge bg-danger me-2">2</span>Donation Details</h6>
+            <form id="donationForm" novalidate>
+              <input type="hidden" id="dDonorId"/>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label">Donation Date *</label>
+                  <input id="dDate" type="date" class="form-control" required/>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Units *</label>
+                  <select id="dUnits" class="form-select" required><option value="1">1 Unit</option><option value="2">2 Units</option></select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Notes</label>
+                  <input id="dNotes" type="text" class="form-control" placeholder="Optional notes…"/>
+                </div>
+              </div>
+
+              <hr class="my-4"/>
+              <h6 class="mb-3 fw-bold"><span class="badge bg-warning me-2">3</span>Screening Results <span class="text-muted fw-normal" style="font-size:.8rem">(check if POSITIVE)</span></h6>
+              <div class="row g-2">
+                <div class="col-6 col-md-4"><div class="form-check p-3 border rounded-3"><input class="form-check-input" type="checkbox" id="sHIV"/><label class="form-check-label" for="sHIV">HIV</label></div></div>
+                <div class="col-6 col-md-4"><div class="form-check p-3 border rounded-3"><input class="form-check-input" type="checkbox" id="sHepB"/><label class="form-check-label" for="sHepB">Hepatitis B</label></div></div>
+                <div class="col-6 col-md-4"><div class="form-check p-3 border rounded-3"><input class="form-check-input" type="checkbox" id="sHepC"/><label class="form-check-label" for="sHepC">Hepatitis C</label></div></div>
+                <div class="col-6 col-md-4"><div class="form-check p-3 border rounded-3"><input class="form-check-input" type="checkbox" id="sMalaria"/><label class="form-check-label" for="sMalaria">Malaria</label></div></div>
+                <div class="col-6 col-md-4"><div class="form-check p-3 border rounded-3"><input class="form-check-input" type="checkbox" id="sSyphilis"/><label class="form-check-label" for="sSyphilis">Syphilis</label></div></div>
+              </div>
+
+              <div id="dError" class="alert alert-danger d-none mt-3 py-2" style="font-size:.875rem"></div>
+              <div class="mt-4">
+                <button type="button" class="btn-primary-red" onclick="submitDonation()"><i class="fas fa-save me-1"></i> Save Donation</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  Auth.requireAuth();
+  Auth.requireRole(['admin', 'staff']);
+  const user = Auth.getUser();
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('sidebarRole').textContent = user.role;
+  document.getElementById('logoutLink').addEventListener('click', e => { e.preventDefault(); Auth.clearSession(); window.location.href = '../pages/login.html'; });
+
+  // Default today's date
+  document.getElementById('dDate').valueAsDate = new Date();
+
+  async function searchDonors() {
+    const q = document.getElementById('donorSearch').value.trim();
+    if (!q) return;
+    const res = document.getElementById('searchResults');
+    res.innerHTML = '<div class="text-center py-2"><div class="spinner-border spinner-border-sm text-danger"></div></div>';
+    try {
+      const { donors } = await API.getDonors(`?search=${encodeURIComponent(q)}&limit=8`);
+      if (!donors.length) { res.innerHTML = '<div class="text-muted small py-2">No donors found.</div>'; return; }
+      res.innerHTML = donors.map(d => `
+        <div class="d-flex align-items-center justify-content-between p-2 border rounded-3 mb-1 cursor-pointer" onclick="selectDonor(${JSON.stringify(d).replace(/"/g,'&quot;')})">
+          <div>
+            <div class="fw-600" style="font-size:.9rem">${d.name}</div>
+            <div class="text-muted" style="font-size:.78rem">${d.phone || ''}</div>
+          </div>
+          ${Fmt.bloodBadge(d.bloodGroup)}
+        </div>`).join('');
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+
+  function selectDonor(d) {
+    document.getElementById('dDonorId').value = d._id;
+    document.getElementById('searchResults').innerHTML = '';
+    document.getElementById('sdName').textContent = d.name;
+    document.getElementById('sdBg').innerHTML = Fmt.bloodBadge(d.bloodGroup);
+    document.getElementById('sdInfo').textContent = `${d.gender || ''} · Age ${d.age || '—'} · ${d.phone || '—'}`;
+    const now = Date.now();
+    const last = d.lastDonationDate ? new Date(d.lastDonationDate) : null;
+    const days = last ? Math.floor((now - last) / 86400000) : null;
+    const elig = d.isEligible;
+    document.getElementById('sdEligibility').innerHTML = elig
+      ? `<span class="badge bg-success"><i class="fas fa-circle-check me-1"></i>Eligible to Donate</span>`
+      : `<span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Not eligible${days !== null ? ` (${days} / 90 days)` : ''}</span>`;
+    document.getElementById('selectedDonor').classList.remove('d-none');
+  }
+
+  async function submitDonation() {
+    const errEl = document.getElementById('dError');
+    errEl.classList.add('d-none');
+    const donorId = document.getElementById('dDonorId').value;
+    if (!donorId) { errEl.textContent = 'Please search and select a donor first.'; errEl.classList.remove('d-none'); return; }
+    try {
+      await API.createDonation({
+        donorId,
+        donationDate: document.getElementById('dDate').value,
+        units       : parseInt(document.getElementById('dUnits').value),
+        notes       : document.getElementById('dNotes').value.trim(),
+        screening   : {
+          HIV       : document.getElementById('sHIV').checked,
+          HepatitisB: document.getElementById('sHepB').checked,
+          HepatitisC: document.getElementById('sHepC').checked,
+          Malaria   : document.getElementById('sMalaria').checked,
+          Syphilis  : document.getElementById('sSyphilis').checked
+        }
+      });
+      showToast('Donation recorded successfully.', 'success');
+      document.getElementById('donationForm').reset();
+      document.getElementById('selectedDonor').classList.add('d-none');
+      document.getElementById('dDonorId').value = '';
+      document.getElementById('dDate').valueAsDate = new Date();
+    } catch (err) { errEl.textContent = err.message; errEl.classList.remove('d-none'); }
+  }
+
+  document.getElementById('donorSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchDonors(); } });
+</script>
+</body>
+</html>

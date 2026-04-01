@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Profile – LifeFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <style>
+    .donor-sidebar { width:240px; min-height:100vh; background:#1e1e2e; position:fixed; left:0; top:0; z-index:100; display:flex; flex-direction:column; }
+    .donor-main { margin-left:240px; min-height:100vh; background:#f9fafb; }
+    @media(max-width:768px){ .donor-sidebar{display:none} .donor-main{margin-left:0} }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="donor-sidebar">
+    <div class="sidebar-brand"><div class="logo-text">LifeFlow</div><div class="logo-sub">Donor Portal</div></div>
+    <nav class="sidebar-nav">
+      <a href="donor_dashboard.html"  class="sidebar-link"><i class="fas fa-gauge"></i> My Dashboard</a>
+      <a href="donation_history.html" class="sidebar-link"><i class="fas fa-history"></i> Donation History</a>
+      <a href="update_profile.html"   class="sidebar-link active"><i class="fas fa-user-pen"></i> Update Profile</a>
+      <a href="../pages/find_blood.html" class="sidebar-link"><i class="fas fa-tint"></i> Find Blood</a>
+      <a href="#" id="logoutLink" class="sidebar-link text-danger"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user-name" id="sidebarName">—</div><div class="sidebar-user-role">Donor</div></div>
+  </aside>
+
+  <div class="donor-main">
+    <div class="topbar"><div class="topbar-title"><i class="fas fa-user-pen me-2 text-danger"></i>Update Profile</div></div>
+    <div class="page-content">
+      <div class="bg-white p-4 rounded-3 border" style="max-width:640px">
+        <div id="formSkeleton" class="text-center py-4"><div class="spinner-lifeflow" style="margin:auto"></div></div>
+        <form id="profileForm" class="d-none" novalidate>
+          <input type="hidden" id="donorId"/>
+          <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label">Full Name *</label><input id="fName" type="text" class="form-control" required/></div>
+            <div class="col-sm-6"><label class="form-label">Phone *</label><input id="fPhone" type="tel" class="form-control" required/></div>
+            <div class="col-sm-3">
+              <label class="form-label">Age *</label><input id="fAge" type="number" class="form-control" min="18" max="65" required/>
+            </div>
+            <div class="col-sm-3">
+              <label class="form-label">Gender *</label>
+              <select id="fGender" class="form-select" required><option value="">Select…</option><option>Male</option><option>Female</option><option>Other</option></select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Blood Group</label>
+              <select id="fBloodGroup" class="form-select" disabled>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+              <div class="form-text">Contact admin to change your blood group.</div>
+            </div>
+            <div class="col-12"><label class="form-label">Address</label><textarea id="fAddress" class="form-control" rows="2"></textarea></div>
+          </div>
+          <div id="formError" class="alert alert-danger d-none mt-3 py-2" style="font-size:.875rem"></div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="button" class="btn-primary-red" onclick="saveProfile()"><i class="fas fa-save me-1"></i> Save Changes</button>
+            <a href="donor_dashboard.html" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../public/js/api.js"></script>
+<script>
+  if (!Auth.isLoggedIn() || Auth.getUser().role !== 'donor') window.location.href = '../pages/login.html';
+  const user = Auth.getUser();
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('logoutLink').addEventListener('click', e => { e.preventDefault(); Auth.clearSession(); window.location.href = '../pages/login.html'; });
+
+  async function loadProfile() {
+    try {
+      const { donor } = await API.getMyDonorProfile();
+      if (!donor) { showToast('Donor profile not found.', 'warning'); return; }
+      document.getElementById('donorId').value   = donor._id;
+      document.getElementById('fName').value     = donor.name;
+      document.getElementById('fPhone').value    = donor.phone || '';
+      document.getElementById('fAge').value      = donor.age || '';
+      document.getElementById('fGender').value   = donor.gender || '';
+      document.getElementById('fAddress').value  = donor.address || '';
+      document.getElementById('fBloodGroup').value = donor.bloodGroup;
+      document.getElementById('formSkeleton').classList.add('d-none');
+      document.getElementById('profileForm').classList.remove('d-none');
+    } catch (err) { showToast(err.message, 'danger'); }
+  }
+
+  async function saveProfile() {
+    const errEl = document.getElementById('formError');
+    errEl.classList.add('d-none');
+    try {
+      await API.updateMyDonorProfile({
+        name   : document.getElementById('fName').value.trim(),
+        phone  : document.getElementById('fPhone').value.trim(),
+        age    : parseInt(document.getElementById('fAge').value),
+        gender : document.getElementById('fGender').value,
+        address: document.getElementById('fAddress').value.trim()
+      });
+      showToast('Profile updated successfully.', 'success');
+    } catch (err) { errEl.textContent = err.message; errEl.classList.remove('d-none'); }
+  }
+
+  loadProfile();
+</script>
+</body>
+</html>
